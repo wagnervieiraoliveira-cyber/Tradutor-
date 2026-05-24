@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Tradutor Duplo | Inglês ↔ Português</title>
+    <!-- Google Fonts e Font Awesome para ícones e tipografia refinada -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 30%, #0b2b44, #0a1c2f);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            position: relative;
+        }
+
+        /* efeito decorativo de fundo (grão sutil e glow) */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" opacity="0.05"><path fill="none" d="M0 0h200v200H0z"/><circle cx="40" cy="40" r="2" fill="white"/><circle cx="120" cy="80" r="1.5" fill="white"/><circle cx="170" cy="150" r="2" fill="white"/><circle cx="80" cy="170" r="1.8" fill="white"/><circle cx="20" cy="130" r="1.2" fill="white"/></svg>');
+            background-repeat: repeat;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Container principal - MOLDURA ESTILIZADA COM EFEITO GLASS E BORDAS REFINADAS */
+        .container {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(0px);
+            width: 100%;
+            max-width: 860px;
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.2) inset, 0 0 0 2px rgba(0, 0, 0, 0.02);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* moldura externa decorativa (efeito "frame" duplo) */
+        .container::before {
+            content: "";
+            position: absolute;
+            inset: -8px;
+            border-radius: 2.2rem;
+            background: linear-gradient(125deg, #ffffff20, #aac9ff30, #ffffff10);
+            z-index: -1;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .container:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 30px 50px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Cabeçalho estilizado */
+        .header {
+            text-align: center;
+            padding: 1.5rem 2rem 0.5rem 2rem;
+            border-bottom: 1px solid #eef2f8;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1a4972, #2c5a9e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h1 i {
+            background: none;
+            color: #2a5298;
+            font-size: 1.9rem;
+            background-clip: unset;
+            -webkit-background-clip: unset;
+        }
+
+        /* Seletor de direção de tradução (swap elegante) */
+        .direction-selector {
+            display: flex;
+            justify-content: center;
+            margin: 1rem 0 0.5rem;
+        }
+        .swap-card {
+            background: #eef3fc;
+            border-radius: 60px;
+            padding: 0.35rem 0.35rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .lang-option {
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            background: transparent;
+            color: #3c5a7d;
+            transition: 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-option i, .lang-option span {
+            pointer-events: none;
+        }
+        .lang-option.active {
+            background: white;
+            color: #1e3c72;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+        }
+        .swap-icon-btn {
+            background: white;
+            border: none;
+            border-radius: 40px;
+            padding: 0.5rem 0.9rem;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #2a5298;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .swap-icon-btn:hover {
+            background: #e2edff;
+            transform: scale(0.97);
+        }
+
+        /* Área principal */
+        .box {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+            padding: 2rem 2rem 1.5rem 2rem;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .label-icon {
+            position: absolute;
+            left: 18px;
+            top: -12px;
+            background: white;
+            padding: 0 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1e3c72;
+            letter-spacing: 0.3px;
+            z-index: 3;
+            border-radius: 30px;
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 1.2rem 1.2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 1.5rem;
+            font-size: 1rem;
+            font-family: 'Inter', monospace;
+            resize: vertical;
+            background: #fefefe;
+            transition: all 0.25s ease;
+            line-height: 1.5;
+            color: #0f2b3f;
+            font-weight: 500;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 4px rgba(42, 82, 152, 0.15);
+            background: #ffffff;
+        }
+
+        textarea::placeholder {
+            color: #b9c7da;
+            font-weight: 400;
+        }
+
+        .btn-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 0.5rem 0;
+        }
+
+        button {
+            background: linear-gradient(105deg, #1e3c72 0%, #2a5298 100%);
+            border: none;
+            border-radius: 3rem;
+            padding: 0.9rem 2.5rem;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 18px rgba(0, 20, 50, 0.2);
+            letter-spacing: 0.3px;
+        }
+
+        button i {
+            font-size: 1.2rem;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            background: linear-gradient(105deg, #143257, #1f4070);
+            transform: scale(1.02);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        button:hover i {
+            transform: translateX(3px);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .result-section {
+            background: #f9fcff;
+            border-radius: 1.5rem;
+            border: 2px solid #e9f0f6;
+            transition: all 0.2s;
+            overflow: hidden;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 1.2rem;
+            background: #f1f6fd;
+            border-bottom: 1px solid #e2edf7;
+        }
+
+        .result-header span {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1e497a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            padding: 5px 10px;
+            border-radius: 40px;
+            background: #eef3fc;
+            color: #2a5298;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .copy-btn:hover {
+            background: #e2eaf5;
+            transform: none;
+            box-shadow: none;
+            color: #0f3460;
+        }
+
+        .resultado {
+            background: #ffffff;
+            min-height: 150px;
+            padding: 1.2rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            color: #1f2f44;
+            font-weight: 500;
+            border-bottom-left-radius: 1.5rem;
+            border-bottom-right-radius: 1.5rem;
+        }
+
+        .info {
+            margin-top: 0.8rem;
+            padding: 0.8rem 2rem 1.6rem 2rem;
+            color: #6c86a3;
+            font-size: 0.75rem;
+            text-align: center;
+            border-top: 1px solid #ecf3f9;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .info i {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .carregando {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #2a5298;
+            font-weight: 500;
+        }
+
+        .carregando i {
+            animation: spin 0.9s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 550px) {
+            .container { border-radius: 1.5rem; }
+            .box { padding: 1.5rem; }
+            h1 { font-size: 1.5rem; }
+            button { padding: 0.7rem 1.8rem; font-size: 1rem; }
+            .result-header { flex-wrap: wrap; gap: 8px; }
+            .swap-card { flex-wrap: wrap; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>
+            <i class="fas fa-exchange-alt"></i> 
+            Tradutor Duplo
+        </h1>
+        <!-- Seletor de direção moderno -->
+        <div class="direction-selector">
+            <div class="swap-card">
+                <button id="btnEnToPt" class="lang-option active" data-dir="en-pt">
+                    <i class="fas fa-flag-usa"></i> <span>Inglês → Português</span>
+                </button>
+                <button id="btnSwapDirection" class="swap-icon-btn" title="Inverter direção">
+                    <i class="fas fa-arrows-alt-h"></i>
+                </button>
+                <button id="btnPtToEn" class="lang-option" data-dir="pt-en">
+                    <i class="fas fa-flag-brazil"></i> <span>Português → Inglês</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="box">
+        <div class="input-group">
+            <div class="label-icon" id="labelInput">
+                <i class="fas fa-flag-usa"></i> Texto em Inglês
+            </div>
+            <textarea id="textoOrigem" placeholder="Ex: Technology is transforming the way we learn and connect with the world."></textarea>
+        </div>
+
+        <div class="btn-wrapper">
+            <button id="btnTraduzir" onclick="traduzirTexto()">
+                <i class="fas fa-language"></i> Traduzir
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <div class="result-section">
+            <div class="result-header">
+                <span id="labelResultado">
+                    <i class="fas fa-comment-dots"></i> Tradução em Português
+                </span>
+                <button class="copy-btn" id="copiarResultado" onclick="copiarTraducao()">
+                    <i class="far fa-copy"></i> Copiar
+                </button>
+            </div>
+            <div id="resultado" class="resultado">
+                <i class="fas fa-lightbulb" style="color: #b9cfec;"></i> A tradução aparecerá aqui...
+            </div>
+        </div>
+    </div>
+
+    <div class="info">
+        <i class="fas fa-globe"></i> Powered by MyMemory API
+        <i class="fas fa-circle" style="font-size: 4px; align-self: center;"></i>
+        Tradução bidirecional (EN ⇄ PT)
+        <i class="fas fa-sync-alt"></i> Atualização instantânea
+    </div>
+</div>
+
+<script>
+    // --- Estado da direção de tradução ---
+    let isEnToPt = true;   // true = Inglês → Português, false = Português → Inglês
+
+    // Elementos DOM
+    const textoOrigem = document.getElementById('textoOrigem');
+    const resultadoDiv = document.getElementById('resultado');
+    const labelInput = document.getElementById('labelInput');
+    const labelResultado = document.getElementById('labelResultado');
+    const btnEnToPt = document.getElementById('btnEnToPt');
+    const btnPtToEn = document.getElementById('btnPtToEn');
+    const swapBtn = document.getElementById('btnSwapDirection');
+    const traduzirBtn = document.getElementById('btnTraduzir');
+
+    // Atualiza toda a interface baseada na direção atual
+    function atualizarInterfacePorDirecao() {
+        if (isEnToPt) {
+            // Inglês → Português
+            labelInput.innerHTML = '<i class="fas fa-flag-usa"></i> Texto em Inglês';
+            labelResultado.innerHTML = '<i class="fas fa-comment-dots"></i> Tradução em Português';
+            textoOrigem.placeholder = "Digite o texto em inglês... (Ex: Hello, how are you?)";
+            // Atualiza botões ativos
+            btnEnToPt.classList.add('active');
+            btnPtToEn.classList.remove('active');
+            // Tooltip ou texto no botão principal
+            traduzirBtn.innerHTML = '<i class="fas fa-language"></i> Traduzir Inglês → Português <i class="fas fa-arrow-right"></i>';
+        } else {
+            // Português → Inglês
+            labelInput.innerHTML = '<i class="fas fa-flag-brazil"></i> Texto em Português';
+            labelResultado.innerHTML = '<i class="fas fa-comment-dots"></i> Tradução em Inglês';
+            textoOrigem.placeholder = "Digite o texto em português... (Ex: Olá, tudo bem? Como posso ajudar?)";
+            btnEnToPt.classList.remove('active');
+            btnPtToEn.classList.add('active');
+            traduzirBtn.innerHTML = '<i class="fas fa-language"></i> Traduzir Português → Inglês <i class="fas fa-arrow-right"></i>';
+        }
+        // Opcional: limpar o campo de resultado quando mudar de direção para evitar confusão
+        resultadoDiv.innerHTML = '<i class="fas fa-lightbulb" style="color: #b9cfec;"></i> A tradução aparecerá aqui...';
+    }
+
+    // Função para inverter a direção
+    function inverterDirecao() {
+        isEnToPt = !isEnToPt;
+        atualizarInterfacePorDirecao();
+    }
+
+    // Eventos dos botões de direção
+    btnEnToPt.addEventListener('click', () => {
+        if (!isEnToPt) {
+            isEnToPt = true;
+            atualizarInterfacePorDirecao();
+        }
+    });
+    btnPtToEn.addEventListener('click', () => {
+        if (isEnToPt) {
+            isEnToPt = false;
+            atualizarInterfacePorDirecao();
+        }
+    });
+    swapBtn.addEventListener('click', inverterDirecao);
+
+    // --- Função principal de tradução usando MyMemory com direção dinâmica ---
+    async function traduzirTexto() {
+        const texto = textoOrigem.value.trim();
+        
+        if (!texto) {
+            resultadoDiv.innerHTML = '<i class="fas fa-exclamation-triangle" style="color:#d97706;"></i> Digite algum texto para traduzir.';
+            return;
+        }
+
+        // Determinar langpair baseado na direção atual
+        const langpair = isEnToPt ? 'en|pt' : 'pt|en';
+        
+        // Mostrar indicador de carregamento
+        resultadoDiv.innerHTML = `<div class="carregando"><i class="fas fa-spinner"></i> Traduzindo... <i class="fas fa-language"></i></div>`;
+        
+        try {
+            // Chamada para a API MyMemory (gratuita, sem chave)
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(texto)}&langpair=${langpair}&de=email@example.com`;
+            const resposta = await fetch(url);
+            const dados = await resposta.json();
+            
+            let textoTraduzido = dados.responseData.translatedText;
+            
+            // Tratamento de possíveis erros ou retorno vazio
+            if (!textoTraduzido || textoTraduzido === texto) {
+                if (textoTraduzido === texto && texto.length > 0) {
+                    textoTraduzido = "⚠️ Tradução não disponível no momento. Tente novamente ou verifique o texto.";
+                } else if (!textoTraduzido) {
+                    textoTraduzido = "Não foi possível obter a tradução. Tente novamente mais tarde.";
+                }
+            }
+            
+            // Limpar possíveis tags HTML da resposta
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = textoTraduzido;
+            const textoLimpo = tempDiv.textContent || textoTraduzido;
+            
+            // Exibir resultado com ícone e texto limpo
+            resultadoDiv.innerHTML = `<i class="fas fa-check-circle" style="color:#2a7f3e; margin-right: 6px;"></i> ${escapeHtml(textoLimpo)}`;
+        } catch (erro) {
+            console.error("Erro na tradução:", erro);
+            resultadoDiv.innerHTML = '<i class="fas fa-wifi-slash" style="color:#c0392b;"></i> Erro de conexão. Verifique sua internet e tente novamente.';
+        }
+    }
+
+    // Função auxiliar para escapar HTML
+    function escapeHtml(texto) {
+        if (!texto) return '';
+        const div = document.createElement('div');
+        div.textContent = texto;
+        return div.innerHTML;
+    }
+
+    // Função para copiar o conteúdo da tradução com validação aprimorada
+    function copiarTraducao() {
+        const resultadoDivEl = document.getElementById('resultado');
+        let textoParaCopiar = '';
+        
+        // Extrair texto puro ignorando ícones HTML
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = resultadoDivEl.innerHTML;
+        let textoPuro = tempDiv.textContent || tempDiv.innerText;
+        
+        if (!textoPuro) {
+            alert("Nenhum conteúdo para copiar.");
+            return;
+        }
+        
+        // Verificar se é mensagem de erro ou placeholder
+        if (textoPuro.includes("A tradução aparecerá aqui") || 
+            textoPuro.includes("Digite algum texto") ||
+            textoPuro.includes("Traduzindo...") ||
+            textoPuro.includes("Erro de conexão") ||
+            textoPuro.includes("Tradução não disponível")) {
+            alert("Ainda não há uma tradução válida para copiar. Faça uma tradução primeiro.");
+            return;
+        }
+        
+        // Remove possíveis emojis/icons leftovers (caso algum sobreviva)
+        textoParaCopiar = textoPuro.replace(/[⚠️✔️❌✏️🧾⚡]/g, '').trim();
+        if (textoParaCopiar === "") {
+            alert("Texto traduzido vazio, não é possível copiar.");
+            return;
+        }
+        
+        navigator.clipboard.writeText(textoParaCopiar).then(() => {
+            const copiarBtn = document.getElementById('copiarResultado');
+            const originalIcon = copiarBtn.innerHTML;
+            copiarBtn.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+            setTimeout(() => {
+                copiarBtn.innerHTML = originalIcon;
+            }, 1500);
+        }).catch(() => {
+            alert("Não foi possível copiar. Permissão necessária.");
+        });
+    }
+
+    // Atalho Ctrl+Enter (ou Cmd+Enter) para traduzir
+    document.addEventListener('DOMContentLoaded', () => {
+        atualizarInterfacePorDirecao();  // configura labels iniciais
+        
+        const textarea = document.getElementById('textoOrigem');
+        if (textarea) {
+            textarea.addEventListener('keydown', (event) => {
+                if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                    event.preventDefault();
+                    traduzirTexto();
+                }
+            });
+        }
+        
+        // Efeito de foco na moldura (extra)
+        textarea?.addEventListener('focus', () => {
+            document.querySelector('.container')?.classList.add('focus-effect');
+        });
+        textarea?.addEventListener('blur', () => {
+            document.querySelector('.container')?.classList.remove('focus-effect');
+        });
+    });
+    
+    // CSS dinâmico para efeito extra de foco na moldura
+    const styleFocus = document.createElement('style');
+    styleFocus.textContent = `
+        .container.focus-effect {
+            box-shadow: 0 25px 40px -12px rgba(0, 32, 64, 0.5), 0 0 0 3px rgba(42, 82, 152, 0.3);
+            transition: all 0.2s;
+        }
+    `;
+    document.head.appendChild(styleFocus);
+</script>
+</body>
+</html>
